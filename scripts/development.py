@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import shutil
@@ -133,9 +134,7 @@ print(json.dumps({'python': '.'.join(map(str, sys.version_info[:3])), 'packages'
     print("     ANTHROPIC_AUTH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN, CODEX_API_KEY, CURSOR_API_KEY")
     print("PASS no required external volumes, services, or network for the default workflow")
     print("INFO make setup needs package-index access; doctor performs no network requests")
-    print(
-        "INFO git, make, and uv versions are reported; this repo pins Python and uv.lock packages"
-    )
+    print("INFO git, make, and uv versions are reported; doctor checks five package versions")
     return int(failures != 0)
 
 
@@ -190,10 +189,16 @@ def clean() -> int:
             )
             return 1
     for path in paths:
-        if path.exists():
-            shutil.rmtree(path)
-            print(f"Removed generated {path.name}/")
-    print("PASS generated outputs cleaned; virtual environment and learner data preserved")
+        try:
+            path.rmdir()
+        except FileNotFoundError:
+            continue
+        except OSError as exc:
+            if exc.errno not in (errno.ENOTEMPTY, errno.EEXIST):
+                raise
+            print(f"Kept nonempty {path.name}/")
+        else:
+            print(f"Removed empty {path.name}/")
     return 0
 
 

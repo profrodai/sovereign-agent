@@ -31,7 +31,7 @@ typecheck: ## Check the public runtime with strict mypy
 lint: format typecheck ## Check formatting, Ruff rules, and runtime types
 	$(UV) run --python 3.12 ruff check src tests scripts
 
-doctor: ## Read-only tool, pinned Python/dependency, and installed-hook diagnosis
+doctor: ## Report tool versions and check Python, five packages, and the push hook
 	@command -v "$(PYTHON)" >/dev/null 2>&1 || { printf '%s\n' 'FIX install Python 3.12+ or set PYTHON to an existing interpreter'; exit 1; }
 	@$(PYTHON) -B scripts/development.py doctor
 
@@ -47,7 +47,7 @@ run: ## Run the offline simulated store demo, writing receipts under DEMO_ROOT
 release: verify build ## Prepare verified release artifacts; publishing stays in the tag workflow
 	@printf '%s\n' 'Release artifacts are in dist/.' 'Authorized version tags use the existing publish workflow and protected PyPI environments.' 'This target does not push a tag, create a release, or publish packages.'
 
-clean: ## Remove ignored build/tool outputs only; keep virtual environment and learner data
+clean: ## Remove empty ignored build/cache directories and keep all files
 	$(PYTHON) -B scripts/development.py clean
 
 .PHONY: verify

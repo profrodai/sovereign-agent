@@ -91,8 +91,9 @@ entry point. Start with `make setup`, then `make doctor`, `make hooks`, and
 source-budget, and fresh onboarding gate on your build host.
 
 `make doctor` is read-only and offline: it reports tool versions, checks the
-Python minor version pinned in `.python-version` and installed package versions
-against `uv.lock`, and checks the main-push guard. It never syncs an environment,
+Python minor version pinned in `.python-version`, compares installed Pydantic,
+Ruff, mypy, pytest, and build versions with `uv.lock`, and checks the main-push
+guard. It never syncs an environment,
 downloads Python, probes live providers, or prints credential values. Missing
 prerequisites produce `FIX` lines and a nonzero exit. No external volume,
 service, or credential is required for the default simulated workflow.
@@ -102,8 +103,9 @@ deletions of `main`; it runs no build or test. Existing hooks and custom hook
 paths are preserved and require manual owner integration. Hooks in a shared Git
 store apply to its worktrees; branch protection and the approved merger remain
 necessary. `make run DEMO_ROOT=/tmp/my-first-shift` selects a demo data directory.
-Setup and build can access the package index. `make clean` removes only ignored,
-untracked build/tool output directories, preserving `.venv` and learner data.
+Setup and build can access the package index. `make clean` removes empty ignored
+build and cache directories. It leaves populated directories and their files
+in place, including any custom demo root.
 `make release` verifies and prepares distributions; publication continues through
 the existing authorized version-tag workflow and protected package environments.
 

@@ -27,7 +27,7 @@ def checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (root / "scripts").mkdir(parents=True)
     for name in ("development.py", "pre-push"):
         shutil.copyfile(REPO / "scripts" / name, root / "scripts" / name)
-    for name in (".python-version", "uv.lock", ".gitignore"):
+    for name in (".python-version", "uv.lock", ".gitignore", "Makefile"):
         shutil.copyfile(REPO / name, root / name)
     assert command(root, "git", "init", "-b", "main").returncode == 0
     return root
@@ -127,3 +127,18 @@ def test_clean_refuses_symlinks_before_removing_anything(checkout: Path, tmp_pat
     assert helper(checkout, "clean").returncode == 1
     assert (checkout / "build/artifact").read_text() == "generated"
     assert (outside / "receipt").read_text() == "preserve"
+
+
+def test_make_clean_preserves_a_custom_demo_root(checkout: Path) -> None:
+    demo_root = checkout / "dist" / "learner-demo"
+    demo_root.mkdir(parents=True)
+    receipt = demo_root / "receipt.json"
+    receipt.write_text('{"result": "preserve"}')
+    (checkout / "build").mkdir()
+
+    result = command(checkout, "make", "clean", f"PYTHON={sys.executable}")
+
+    assert result.returncode == 0
+    assert "Kept nonempty dist/" in result.stdout
+    assert receipt.read_text() == '{"result": "preserve"}'
+    assert not (checkout / "build").exists()

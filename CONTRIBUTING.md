@@ -46,7 +46,7 @@ make verify    # full gate, simulated demo, and clean README onboarding
 make build     # wheel and source distribution in dist/
 make run       # simulated store; DEMO_ROOT chooses its receipt directory
 make release   # full gate and distributions; publication remains the tag workflow
-make clean     # ignored build/tool outputs only, preserving .venv and learner data
+make clean     # remove empty ignored build/cache directories
 make install   # compatibility alias for setup
 ```
 
