@@ -24,8 +24,9 @@ The same three commands work on macOS, Linux, and Windows.
 
     If you only want the installed organization without the repository,
     `uvx sovereign-agent@latest doctor` runs the current PyPI release
-    directly. This page assumes the clone, because the audit scripts in
-    step 4 ship in the repository, not the wheel.
+    directly. [PyPI release 1.4.0](https://pypi.org/project/sovereign-agent/1.4.0/)
+    requires Python 3.14 or newer. This page uses the checkout because it
+    includes the audit scripts in step 4.
 
 Check the install:
 

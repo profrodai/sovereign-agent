@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/profrodai/sovereign-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/profrodai/sovereign-agent/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/sovereign-agent.svg)](https://pypi.org/project/sovereign-agent/)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+[![Source checkout Python 3.12+](https://img.shields.io/badge/source%20checkout-Python%203.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Sovereign Agent runs Lucy's ice cream shop unattended. It answers her messages, keeps stock,
@@ -13,8 +13,9 @@ twice, and reports its day from receipts rather than from what the model said. E
 agent harness needs is here, small enough to read: the model and tool loop, typed tools, durable
 SQLite state, memory with retrieval, versioned skills, a durable work queue, messaging and
 schedules, approvals bound to the exact spend, idempotent external actions, leases and fencing for
-recovery, execution isolation, evaluation, controlled improvement and bounded delegation. Python
-3.12 or newer, including Google Colab, SQLite and one runtime dependency, Pydantic.
+recovery, execution isolation, evaluation, controlled improvement and bounded delegation. The source
+checkout runs on Python 3.12 or newer, including in Google Colab. It uses SQLite and one
+runtime dependency, Pydantic.
 
 The optional [research profile](docs/research-profile.md) keeps revisable investigations,
 bounded scientific proposals, asynchronous fixture measurements and evidence history in the
@@ -77,8 +78,10 @@ uv tool install sovereign-agent
 sovereign-agent doctor
 ```
 
-(Plain `pip install sovereign-agent` still works in any Python 3.12 or newer
-environment, Google Colab included, if you prefer it.)
+[PyPI release 1.4.0](https://pypi.org/project/sovereign-agent/1.4.0/) requires
+Python 3.14 or newer. With a compatible interpreter, you can also run
+`pip install sovereign-agent`. To run on Python 3.12, follow the source checkout
+instructions below.
 
 The 1.x API intentionally replaces the v0.7 fleet framework. To keep using that
 framework: `uvx "sovereign-agent<1"`.
