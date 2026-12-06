@@ -2,13 +2,10 @@
 
 Run as `python hard_kill_worker.py <root> <assignment_id>`. Opens its own
 `Organization` (its own SQLite connection, its own process identity -- a
-real, separate process, not a mock), points the Scripted provider at a
-script that sleeps well past this test's patience, and calls
-`run_assignment`. The parent test process SIGKILLs *this* process while it
-is blocked inside `subprocess.run` waiting on the sleeping provider -- a
-real process boundary, not a `Refusal` injected in place of a real crash.
-Nothing here ever completes normally: reaching the sleep and then dying is
-the entire point.
+real, separate process), starts a long-running Scripted provider, and calls
+`run_assignment`. The test SIGKILLs this worker while it is blocked inside
+`subprocess.run`. The provider watches its captured stdout pipe and exits
+when the dead worker closes the pipe.
 """
 
 from __future__ import annotations
@@ -24,22 +21,32 @@ from sovereign_agent.providers.base import InvocationSpec  # noqa: E402
 from sovereign_agent.providers.scripted import ScriptedProvider  # noqa: E402
 
 
+PROVIDER_WAIT = """\
+import os
+import time
+
+deadline = time.monotonic() + 120
+while time.monotonic() < deadline:
+    try:
+        os.write(1, b".")
+    except BrokenPipeError:
+        break
+    time.sleep(0.05)
+"""
+
+
 def main() -> None:
     root = Path(sys.argv[1])
     assignment_id = sys.argv[2]
 
     def build(self: ScriptedProvider, request: object) -> InvocationSpec:  # noqa: ANN001
         return InvocationSpec(
-            argv=[sys.executable, "-c", "import time; time.sleep(120)"],
+            argv=[sys.executable, "-c", PROVIDER_WAIT],
             cwd=Path(root),
         )
 
     with patch.object(ScriptedProvider, "build_invocation", build):
         org = Organization(root)
-        # This call blocks inside subprocess.run for up to 120s (or until
-        # this whole process is killed, whichever comes first -- the parent
-        # test always kills it first). If it somehow returned, that would be
-        # a test-infrastructure bug, not a real outcome to report.
         org.run_assignment(assignment_id)
 
 
