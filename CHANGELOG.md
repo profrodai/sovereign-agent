@@ -102,7 +102,8 @@ is not, by itself, proof that its artifacts were published to a package registry
 - Removed the in-repository book and archived teaching distribution after moving
   their maintained replacements to the separate book and course.
 - Removed obsolete development records from the runtime source tree without
-  rewriting its Git history or changing the installed package.
+  rewriting its Git history. Installed source changes were limited to comments
+  and docstrings.
 
 ## [1.4.0] — 2026-09-05
 
