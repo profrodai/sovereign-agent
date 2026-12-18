@@ -20,7 +20,6 @@ from sovereign_agent.organization import Organization  # noqa: E402
 from sovereign_agent.providers.base import InvocationSpec  # noqa: E402
 from sovereign_agent.providers.scripted import ScriptedProvider  # noqa: E402
 
-
 PROVIDER_WAIT = """\
 import os
 import time
